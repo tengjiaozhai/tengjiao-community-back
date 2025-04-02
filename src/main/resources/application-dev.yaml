@@ -1,0 +1,113 @@
+server:
+  port: 9000
+
+web:
+  domain: http://localhost
+
+spring:
+  datasource:
+#    username: root
+#    password: smj20001201
+#    url: jdbc:mysql://localhost:3306/doubao?useUnicode=true&characterEncoding=utf8&autoReconnect=true&serverTimezone=GMT%2B8
+    username: root
+    password: bjx123456
+    url: jdbc:mysql://1.12.251.160:3306/beijixing?useUnicode=true&characterEncoding=utf8&autoReconnect=true&serverTimezone=GMT%2B8
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  #邮件服务
+  mail:
+    host: smtp.163.com #SMTP服务器地址
+    default-encoding: UTF-8
+    username: jinmutianlong #登陆账号
+    password: QTASXXVFTNQHEMVE #登陆密码（或授权码）
+    properties:
+      from: jinmutianlong@163.com #邮件发信人（即真实邮箱）
+  thymeleaf:
+    cache: false
+    prefix: classpath:/views/
+  servlet:
+    multipart:
+      max-file-size: 10MB #限制单个文件大小
+      max-request-size: 50MB #限制请求总量
+#    smtp:
+#    auth: true
+#    starttls:
+#    enable: false
+#    required: false
+
+  redis:
+    #超时时间
+    timeout: 10000ms
+    #服务器地址
+    host: 1.12.251.160
+    #服务器端口
+    port: 6379
+    #数据库
+    database: 0
+    lettuce:
+      pool:
+        #最大连接数
+        max-active: 1024
+        #最大连接阻塞时间默认-1
+        max-wait: 10000ms
+        #最大空闲连接
+        max-idle: 200
+        #最小空闲连接
+        min-idle: 5
+    password: smj20001201
+
+logging:
+  level:
+    root: info
+    com.douyuehan.doubao: debug
+
+  # mybatis
+mybatis-plus:
+  mapper-locations: classpath:/mapper/*Mapper.xml
+  type-aliases-package: com.tengjiao.community.model.entity
+#  configuration:
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    # 关闭MP3.0自带的banner
+    banner: false
+    db-config:
+      #主键类型  0:"数据库ID自增", 1:"不操作", 2:"用户输入ID",3:"数字型snowflake", 4:"全局唯一ID UUID", 5:"字符串型snowflake";
+      id-type: 0
+      #字段策略
+      insert-strategy: not_null
+      update-strategy: not_null
+      select-strategy: not_empty
+      #驼峰下划线转换
+      table-underline: true
+      # 逻辑删除配置
+      # 逻辑删除全局值（1表示已删除，这也是Mybatis Plus的默认配置）
+      logic-delete-value: 1
+      # 逻辑未删除全局值（0表示未删除，这也是Mybatis Plus的默认配置）
+      logic-not-delete-value: 0
+
+
+ali-pay:
+  #商户id
+  pid: 2088621993165314
+  #  pid: 2088541401209419
+  #appid
+  app-id: 2021000121661577
+  #  app-id: 2021003164686221
+  #商户私钥
+  merchant-private-key: MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC/FtsRYGoR43KAx3EbB7G2zsAbB2m8+vVUWT7ECfG0SU7k7Cm56TGmDMrAIQxMR3rzub9WcIoWzVq9L93kwReROoziZwIqn9mS+8PNY1BtjAZWN+sfQQ39Agi7ObsDg1ai33G1+X5PYKLk+GaogPhdGgh1kfNHqNNaS4Ts/lbKWokZ7cGdwx/MaqWj4EWxbafwnUmmszf4gmjOe1obhtaoTvtBXKhoRbLrxkS8M7vSfwwAskW803qFyr0IoIxFDeYPsp0edWyvR37Cmj1U0KeVGYNBFy265rh636oEKWHE5i+LpE6AC+Wf5q8ihaCWwNqENWXLGB/5srYIM+JQrsctAgMBAAECggEAe5M+THh7X+IlFF7mKELLjJsb5N7gZJQuv0OPsZt0sdCOssB/I3lI4Ed5ftJgb5vySVegAzh4NNLMkXg5GUw9/29L2MYgwovpWoJyV4qYYp+hIXS8GtQpRathFiL5bAYtqtqxYKteIdsuvMBfMy1kcGD7g3zFRVxKgiRAbDr2yZiwdwLcemeRDIBs0H0ORmCyOqMeh23fXhR17aMyIn3i2U6eAYJ8Plihi2ASUzYFgUXoyQtyzYUEnMZ7Zwzfaqq6AOwJeqIdwBENAlP2pRZHSwhEUrriKsydl44fICggIwkm13Gh0TmA9FWevFGcZP/+oVmASoW0gU5z0amSBKJpSQKBgQDqA3KKFe/AKCRJW/+OHXh5aldnoJkAs8uYdZ1/U+imU9d8LD9gPtIz5VFEhfmYpi2ZNyjBxopKwbTKTDA4JbBIFvB2vl/2appLWkaKSoHvlPO5y5aHcjrhYWsknMhV5ral4PJLqZsB/dosMQwqHLFINMJN41HOMMAqxWavTNBn+wKBgQDRCvwSWdWl5u074x1CrWrzq/4XypEYpPYXjLKbgOLJUtO5T2mShmsNcYFr5xKqbokURmOF3WzS1MZGisL+SupXBkOmyb5DC6CLwbevQ8gKu5GWBp6XiQ5eA7lQ5lzgdI6mKUwUVlem2CqfOWynLp149QaG9lHbNS8PnYS6zMEc9wKBgQCetQ3WZsA+Aztw4Ur1eDk/pwZ2Sm3aExYuZP4W37J2M4B+P4gP3ysydQDjxzUa+QEN22Hx4ZPi1XKmjHtbaPwgOCaHcd+lQHE6T5Rtr9BlyxBs3o1NeQRD3I0MvKQF1j3jTCcnd3SgKijwNad5XBJD1Tw+FMBjZZ6+ozhcBW2GRwKBgQDEmZQgniR09w4+uIaYYwinSyaZsYVsrBhWZZjE7x5bQW6mZa1ghNLBvfJ+TMAdUf/R9bE8ANeMIViol3B0QHjMh7OwdSRfYdwIFJRwXUsR7P4rHuagleHRQadUEpNe9cADPeuzZNDitYLAZP1u7kRjse4FmDu78fTktrxSAqfMWQKBgG9igxl+choW/QHUfqtGVWE/X25zImX/RzZnPox7QoG7rlzkxlh2ACBPSjZbl7YLoUcp+ncAMVZQ98SHLuBeXpdwEpERgckCqY6FrzusUJUu3vELoEIpRj3hHKnl6aco6fs6LsDQwX+D2bduWmTWwGFl1ZohRmZNbL9vLHnc3kbu
+  #  merchant-private-key: MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCYijSwhMCrzu6TSqJN1fSJz51bxBrT7J/17wcQn5TYyP4j2wxnRuP/YschHhwpfDirNAQimUJYtntNDnnFjtawuqNYKoUGI6gkqUxUQpEl+5W5p7oumUJ5hc5JV6zICKsp9AO+g+D5xSAEpsXFtM8PiOO/mZ0TjvCWIVvZc0Sg55wvP2H/sxTdmgUQYX78/XKpRLuOtpM/A/a+FWFtlaowRcK2cJk2qg1S5xJxwEeEbOvEDTboZT0yxZlvIwWF67h9YLBRSd13kMswLod6IfrDba/k0Fz2DnVvZhtV4mBApgs1qzmj7YTqkxZZO+TYCxyzGGuLtsmJnZ0dBonMuRPxAgMBAAECggEAXkWz8I/q34PBMGiEzGP5gJ4+GzOkfOsVpRG3pQ9rF1uIrTI4hS9rwy8R8CbCsuThxPUdxSBAv8DvjRzwJydzCcAfKWMF2Vh6F0ZGNSD6waWt0BKX3yq6yY3ngq5byziISCJVmg25IcQxWI6VVe27tlccohJW4HqLt80gDdDOTj4/58wrxr8Nm23WdG/Ml6Zf8ZNMrabb30WWOUKmuxkfSV/h+W1EF/8vXMZvmBEqdP0tl4fOB8+RMxkrTitsY4/nQhF+QW5r2DpuPc7HEWl75xaQRF/mQRHG7ZRhuzG45QRickz5Yy3QKmNaRbrxU/gi5J3Z9ZlFXP0zJweeZJLMEQKBgQDetmVv5oVESukeIdU0K99tfAwBddGu3BZSUBDCHF0PYrdQn/TMJE2yCT2T+y94TzTeSgU5izrGR/odw5KYgRtgjf/xDFV4l/UQ1FNfDWRcNOZjlmklcvG8K2lFk1h+EZ66uh1wPTlRb5myFsiHHWe6G6TznlDbWt1WvqQOCDptFQKBgQCvVs79FX0lzVrzN5lWbl87SXQtF9QwpIar7Ua0E1ADctscgYucmRZSrfA7HWW02044qqilvrglLQ6Ny5eKCu/DkT98jOjVAg2r26gojmm2ZOYL9rlRAMUvPF6UckPgfDGr7G+ISUY4zQyW1fn+KdHNy6XDdgVkGlhJ7phZv9KabQKBgQDEf4uKKorEkY+S/WjeKiNstvjkxO4naJntMCVJDrtw2rlA0pCrGRDQF2UUTpg4fzH3OrnXZqeJ0HG2lxqdobPlAgSiyi4TQ4d+vMd+YxN8Y1Qu48OLvhnY2zh7oaB/Qs6Yk6NrpykOV/f0cDOnOuONCd0E8VcH4ujNI1Ed7FaYbQKBgGFGkOl57Yd2aZn745c+/ph+xPRrfu5JqOljZ1FqUX7ITuV+vXzwtaDDHT8+rPlsnfX0QEJMEA+X8rYaGIWeUay3PXiVGGtsizcoUx/E+sMVMUe75s4Y1kzBeltzFVNKs6gFMU90D4Bdyjk4l0w52UsKS3moVY9WylqiA2XvdSD1AoGAODoxbX4CMV5MvjfQf9gU4s3ldgExLxxM2nBMdbICyt+CHOoUiNYoqdhdHOvNZDOYa8Ouek6oN9CFtNIi2y0SeuoArym77DhkrIAFiE68INbx62eWGI1OdHevGhzn/MhoRP38KIVswPD/恭喜RVfjov487P/NPAMqeFpxFTpiBmzrs=
+  #支付宝公钥
+  ali-pay-public-key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAucooZQ74nFW0GRlXkUe7peO3ujEDXZj9O8ExtcX7GCe+VX9PT1zcitVnIuhswKr9MQa3MHphs/KCTS7ZI4V9z8afuSJQO7D788qkBgp6tdN+taXzFHYnINJoxfRBcn4TnawiOwTMtbKtY/iRFWY+z+1k3T6D0lKCO9BBZw9r9yT28Hrm6X2WxBHXOibevw1g6kKToW3CVUEAFCsZypPaJS6x6HqTouP1iOhW6Qpy09NhtD5gLLvy7cI4qVdCD78PMm40fzR+cjGyI0ZIVA55crmYFRfLS8XtrL5Gr66SotFUWkLAt+qk67vGldy469SBy7ossA3zai7Gle/ow3CM6QIDAQAB
+  #  ali-pay-public-key: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjRKCiH6xyWOaq0QNdanJ0D2Q198Kg0puqv47/x9aYeIKszA03pQtFs30YTCe2bI78VRfIFKD0rG3+N0Zxdbqiwz3eMeMpGOQLRNy13tX[表情]H8HHBHlez0E8zECc1yz9PtjynR7jMVfIVrPY0LvASqdU5DeTGhBiP9KXV4RWCU+YbH9a0qajhGwfA9f7m3rgKsu+j2eg7YwV73siP+DB3RM73V4hnyPU8ug5pWECt3ed9V1QR6wR69XHTRiOBzm7mSF9oUxtUKlTw6CJF8e6NXveT3tj70RxmJKvXir31gRN1fU28BXFp8A8QYJoTajYDhytFwsO5k4wNc/6EgoC94wIDAQAB
+  # 接口对称加密密钥
+  #  ali-pay-content-key: axg7+joSnRKc5FDBwtEhnQ==
+  # 支付宝网关
+  gateway-url: https://openapi.alipaydev.com/gateway.do
+
+tengxunyun:
+  secretId: AKIDmnhLkunQnvmNIyVnex1qQl7LMl1HOK3Z
+  secretKey: Ss9NZffdWLE0fHvVvEKCqIj14ty49BHp
+  region: ap-nanjing
+  bucketName: beijixing-1322429443
+  url: https://beijixing-1322429443.cos.ap-nanjing.myqcloud.com

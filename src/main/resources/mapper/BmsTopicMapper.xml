@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.tengjiao.community.mapper.BmsTopicMapper">
+
+    <resultMap id="topicVO" type="com.tengjiao.community.model.vo.PostVO">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="user_id" property="userId"/>
+        <result column="comments" property="comments"/>
+        <result column="view" property="view"/>
+        <result column="collects" property="collects"/>
+        <result column="top" property="top"/>
+        <result column="essence" property="essence"/>
+        <result column="create_time" property="createTime"/>
+        <result column="modify_time" property="modifyTime"/>
+        <result column="username" property="username"/>
+        <result column="alias" property="alias"/>
+        <result column="avatar" property="avatar"/>
+        <result column="likes" property="likes"/>
+    </resultMap>
+
+    <select id="selectListAndPage" resultMap="topicVO">
+        SELECT
+        t.id,t.title,t.user_id,t.comments,
+        t.view,t.collects,t.top,t.essence,
+        t.create_time ,t.modify_time ,
+        u.username,u.alias, u.avatar, t.likes
+        FROM bms_post t
+        LEFT JOIN ums_user u
+        ON t.user_id = u.id
+        <if test="tab != null">
+            <choose>
+                <when test="tab == 'hot'">
+                    order by t.top desc,t.create_time desc
+                </when>
+                <otherwise>
+                    order by t.top desc,t.view desc
+                </otherwise>
+            </choose>
+        </if>
+
+    </select>
+
+    <select id="selectRecommend" resultType="com.tengjiao.community.model.entity.BmsPost">
+        select *
+        from bms_post t
+        where t.id != #{id}
+        order by rand(), t.view
+            limit 10
+    </select>
+
+    <select id="searchByKey" resultMap="topicVO">
+        SELECT t.id,
+        t.title,
+        t.user_id,
+        t.comments,
+        t.view,
+        t.collects,
+        t.top,
+        t.essence,
+        t.create_time,
+        t.modify_time,
+        u.username,
+        u.alias,
+        u.avatar
+        FROM bms_post t
+        LEFT JOIN ums_user u
+        ON t.user_id = u.id
+        <where>
+            <if test="keyword!=null">
+                and t.title like CONCAT('%','${keyword}')
+                or t.title like CONCAT('${keyword}','%')
+                or t.title like CONCAT('%','${keyword}','%')
+                or t.title = #{keyword}
+                or  u.alias like CONCAT('%','${keyword}')
+                or u.alias like CONCAT('${keyword}','%')
+                or u.alias like CONCAT('%','${keyword}','%')
+                or u.alias = #{keyword}
+            </if>
+        </where>
+        order by t.view desc, t.create_time desc
+    </select>
+
+    <select id="getRefined" resultMap="topicVO">
+        SELECT t.id,
+        t.title,
+        t.user_id,
+        t.comments,
+        t.view,
+        t.collects,
+        t.top,
+        t.essence,
+        t.create_time,
+        t.modify_time,
+        u.username,
+        u.alias,
+        u.avatar
+        FROM bms_post t
+        LEFT JOIN ums_user u
+        ON t.user_id = u.id
+        <where>
+            t.essence = 1
+        </where>
+        order by t.view desc, t.create_time desc
+    </select>
+    <select id="getCollects" resultMap="topicVO">
+        SELECT DISTINCT
+                p.id,
+               p.title,
+               p.user_id,
+               p.comments,
+               p.view,
+               p.collects,
+               p.top,
+               p.essence,
+               p.create_time,
+               p.modify_time,
+               u.username,
+               u.alias,
+               u.avatar
+        FROM bms_user_post up
+        LEFT JOIN bms_post p
+        ON up.topic_id = p.id
+        LEFT JOIN ums_user u
+        ON p.user_id = u.id
+        WHERE up.user_id = #{userId}
+        and up.is_collect = true and p.id is not null
+    </select>
+    <select id="selectPublished" resultMap="topicVO">
+        SELECT t.id,
+        t.title,
+        t.user_id,
+        t.comments,
+        t.view,
+        t.collects,
+        t.top,
+        t.essence,
+        t.create_time,
+        t.modify_time,
+        u.username,
+        u.alias,
+        u.avatar
+        FROM bms_post t
+        LEFT JOIN ums_user u
+        ON t.user_id = u.id
+        <where>
+            t.user_id = #{userId}
+        </where>
+        order by t.view desc, t.create_time desc
+    </select>
+    <select id="suggest" resultType="com.tengjiao.community.model.entity.BmsPost">
+        SELECT *
+        FROM bms_post
+        WHERE top = 1 OR essence =1
+        ORDER BY likes DESC
+            LIMIT 5
+    </select>
+</mapper>

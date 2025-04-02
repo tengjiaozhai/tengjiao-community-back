@@ -1,0 +1,106 @@
+package com.tengjiao.community.service;
+
+import com.tengjiao.community.model.vo.MailVo;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Date;
+
+/**
+ * @program: tengjiao-community-backend
+ * @description:
+ * 检测邮件  checkMail();  首先校验邮件收信人、邮件主题和邮件内容这些必填项，若为空则拒绝发送。
+ *
+ * 发送邮件  sendMimeMail();  其次通过MimeMessageHelper来解析MailVo并构建MimeMessage传输邮件。
+ *
+ * 保存邮件  sendMimeMail(); 最后将邮件保存到数据库，便于统计和追查邮件问题。
+ * @author: smj
+ * @create: 2022-02-23 08:50
+ **/
+@Service
+public class MailService {
+
+    private Logger logger = LoggerFactory.getLogger(getClass());
+
+    @Autowired
+    private JavaMailSenderImpl mailSender;
+
+
+    @Async
+    public MailVo sendMail(MailVo mailVo) {
+        try {
+            checkMail(mailVo);
+            sendMimeMail(mailVo);
+            return saveMail(mailVo);
+        } catch (Exception e) {
+            logger.error("发送邮件失败:", e);
+            mailVo.setStatus("fail");
+            mailVo.setError(e.getMessage());
+            return mailVo;
+        }
+
+    }
+
+
+    private void checkMail(MailVo mailVo) {
+        if (StringUtils.isEmpty(mailVo.getTo())) {
+            throw new RuntimeException("邮件收信人不能为空");
+        }
+        if (StringUtils.isEmpty(mailVo.getSubject())) {
+            throw new RuntimeException("邮件主题不能为空");
+        }
+        if (StringUtils.isEmpty(mailVo.getText())) {
+            throw new RuntimeException("邮件内容不能为空");
+        }
+    }
+
+
+    private void sendMimeMail(MailVo mailVo) {
+        try {
+            MimeMessageHelper messageHelper = new MimeMessageHelper(mailSender.createMimeMessage(), true);
+            mailVo.setFrom(getMailSendFrom());
+            messageHelper.setFrom(mailVo.getFrom());
+            messageHelper.setTo(mailVo.getTo().split(","));
+            messageHelper.setSubject(mailVo.getSubject());
+            messageHelper.setText(mailVo.getText());
+            if (!StringUtils.isEmpty(mailVo.getCc())) {
+                messageHelper.setCc(mailVo.getCc().split(","));
+            }
+            if (!StringUtils.isEmpty(mailVo.getBcc())) {
+                messageHelper.setCc(mailVo.getBcc().split(","));
+            }
+            if (mailVo.getMultipartFiles() != null) {
+                for (MultipartFile multipartFile : mailVo.getMultipartFiles()) {
+                    messageHelper.addAttachment(multipartFile.getOriginalFilename(), multipartFile);
+                }
+            }
+            if (StringUtils.isEmpty(mailVo.getSentDate())) {
+                mailVo.setSentDate(new Date());
+                messageHelper.setSentDate(mailVo.getSentDate());
+            }
+            mailSender.send(messageHelper.getMimeMessage());
+            mailVo.setStatus("ok");
+            logger.info("发送邮件成功：{}->{}", mailVo.getFrom(), mailVo.getTo());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+    private MailVo saveMail(MailVo mailVo) {
+
+        return mailVo;
+    }
+
+
+    public String getMailSendFrom() {
+        return mailSender.getJavaMailProperties().getProperty("from");
+    }
+}
